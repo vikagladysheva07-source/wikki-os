@@ -1568,7 +1568,7 @@ function defTabs(a){const mk=(id,title,rows)=>({id,title,layout:rows.map(([t,w,h
     mk('cl','Клиенты',[['c_projects',12,4],['a_clients',12,4]]),
     mk('tk','Задачи',[['p_board']]),
     mk('fn','Финансы',[['p_fin']]),
-    mk('tm','Команда',[['note',12,2,{title:'Роли',text:'Виктория: стратегия, переговоры, одобрение.\n\nЮля: контент.\n\nClaude и AI-агенты: сборка, тексты, записи в систему.'}],['k_view',12,6,kv('processes','По этапам','Процессы',{full:true,preset:{mode:'manual'}})]]),
+    mk('tm','Команда',[['note',12,2,{title:'Роли',text:'Виктория: стратегия, переговоры, одобрение.\n\nClaude и AI-агенты: сборка, тексты, записи в систему.'}],['k_view',12,6,kv('processes','По этапам','Процессы',{full:true,preset:{mode:'manual'}})]]),
     mk('rt','Ритм',[['k_view',6,5,kv('journal','Разборы','Недельные разборы',{preset:{type:'review',status:'open'},tpl:'Недельный разбор',today:true})],['k_view',6,5,kv('journal','Решения','Журнал решений',{preset:{type:'decision',status:'done'},today:true})]])]
     :[mk('ov','Обзор',[['a_goals',6,4],['a_projects',6,4],['a_clients',12,4]]),mk('tk','Задачи',[['p_board']]),mk('nt','Заметки',[['a_notes',12,6]])]}
 const isFull=w=>FULLW.includes(w.type)||!!w.full;
