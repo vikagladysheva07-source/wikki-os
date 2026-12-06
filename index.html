@@ -995,6 +995,51 @@ button.chipx.act:hover{color:var(--tx);box-shadow:inset 0 0 0 1px rgba(155,111,2
 .chs b{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1.1;white-space:nowrap}.chs small{font-size:12px;color:var(--tx3)}
 .fsh{margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}.fsh .shx{display:flex;gap:14px;align-items:center}
 @media (max-width:900px){.chain{grid-template-columns:1fr 1fr}.chn{flex-wrap:wrap;justify-content:flex-start;gap:4px 8px}.chs{padding:12px}.chs b{font-size:22px}}
+/* v23: контент-завод */
+.cz-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.cz-tabs{display:flex;gap:2px;padding:4px;border-radius:14px;background:rgba(10,10,18,.35);box-shadow:inset 0 0 0 1px var(--line2)}
+.cz-tabs button{padding:8px 16px;border-radius:10px;color:var(--tx2);font-weight:500;font-size:14px;min-height:38px}
+.cz-tabs button.on{color:var(--tx);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line2)}
+.cz-dir{display:flex;gap:6px;flex-wrap:wrap}
+.cz-dir button{padding:7px 13px;border-radius:12px;color:var(--tx2);font-size:13px;font-weight:500;box-shadow:inset 0 0 0 1px var(--line);min-height:36px;white-space:nowrap}
+.cz-dir button.on{color:var(--tx);box-shadow:inset 0 0 0 1px rgba(155,111,232,.55),0 0 18px -8px rgba(155,111,232,.9)}
+.cz-sp{flex:1}
+.cz-al{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.cz-a{display:flex;gap:12px;align-items:center;padding:16px 18px;text-align:left;width:100%}
+.cz-a b{font-weight:500;display:block}.cz-a small{display:block;color:var(--tx3);font-size:12.5px;margin-top:2px}
+.cz-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cz-c{padding:20px}
+.cz-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.cz-h h3{font-size:16px;font-weight:500}.cz-h span{color:var(--tx3);font-size:13px}
+.cz-r{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.cz-r:first-of-type{border-top:0}
+.cz-r .w{flex:1;min-width:0}.cz-r small{display:block;color:var(--tx3);font-size:12.5px;margin-top:2px}
+.cz-ck{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line2);flex:none;margin-top:1px;display:grid;place-items:center}
+.cz-ck:hover{box-shadow:inset 0 0 0 1.5px rgba(155,111,232,.7)}
+.cz-e{color:var(--tx3);font-size:13px;padding:8px 0}
+.cz-cal{padding:20px}
+.cz-wk{display:flex;align-items:center;gap:8px;margin-bottom:12px}.cz-wk h3{font-size:16px;font-weight:500;margin-right:auto}
+.cz-wk button{height:36px;min-width:36px;padding:0 10px;border-radius:11px;box-shadow:inset 0 0 0 1px var(--line2);color:var(--tx2);font-size:13px}
+.cz-sc{overflow-x:auto}
+.cz-g{display:grid;grid-template-columns:140px repeat(7,minmax(112px,1fr));min-width:940px}
+.cz-g>div{border-top:1px solid var(--line);padding:8px 6px;min-height:68px}
+.cz-g .h{min-height:0;border-top:0;color:var(--tx2);font-size:13px;padding-bottom:10px}
+.cz-g .h b{display:block;color:var(--tx);font-size:16px;font-weight:500}
+.cz-g .h.td b{text-decoration:underline 2px rgba(155,111,232,.75);text-underline-offset:5px}.cz-g .h small{display:block;color:var(--tx3);font-size:11.5px}
+.cz-g .pl{color:var(--tx2);font-size:13.5px;font-weight:500;display:flex;align-items:center}
+.cz-p{display:block;width:100%;text-align:left;border-radius:11px;padding:7px 9px;font-size:12.5px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:6px;line-height:1.3}
+.cz-p i{font-style:normal;display:block;color:var(--tx3);font-size:11.5px;margin-top:2px}
+.cz-p.rdy{box-shadow:inset 0 0 0 1px rgba(155,111,232,.55)}.cz-p.dn{opacity:.55}
+.cz-add{display:grid;place-items:center;width:100%;min-height:48px;border-radius:11px;outline:1px dashed rgba(242,237,226,.12);outline-offset:-1px;color:transparent;font-size:18px}
+.cz-add:hover{color:var(--tx3);outline-color:rgba(155,111,232,.45)}
+.cz-lg{display:flex;gap:16px;color:var(--tx2);font-size:12.5px;margin-top:12px;flex-wrap:wrap}.cz-lg span{display:flex;align-items:center;gap:7px}
+.cz-lg s{width:14px;height:10px;border-radius:3px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line2)}.cz-lg s.r{box-shadow:inset 0 0 0 1px rgba(155,111,232,.6)}.cz-lg s.o{opacity:.5}
+.cz-ml{display:none}
+.cz-md{padding:12px 0;border-top:1px solid var(--line)}.cz-md:first-child{border-top:0}
+.cz-md h4{font-size:14px;font-weight:500;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}.cz-md h4 small{color:var(--tx3);font-weight:400;font-size:12.5px}
+.cz-md .cz-add{min-height:40px;color:var(--tx3)}
+.cz-mk{padding:28px;max-width:560px}.cz-mk p{color:var(--tx2);margin:8px 0 18px}
+@media (max-width:1000px){.cz-al,.cz-3{grid-template-columns:1fr}}
+@media (max-width:700px){.cz-sc{display:none}.cz-ml{display:block}.cz-wk{flex-wrap:wrap}.cz-wk h3{width:100%}.cz-top{gap:10px}.cz-tabs{width:100%}.cz-tabs button{flex:1;padding:8px 4px}.cz-dir{flex-wrap:nowrap;overflow-x:auto;width:100%}.cz-c,.cz-cal{padding:16px}}
 </style>
 </head>
 <body>
@@ -1067,7 +1112,7 @@ ICONS.back='<path d="M19 12H5M11 6l-6 6 6 6"/>';
 ICONS.grip='<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>';
 const ICON_KEYS=['file','flag','target','rocket','bolt','spark','compass','users','message','wave','brief','card','chart','calendar','video','book','pen','globe','star','check','folder','home','bulb','list'];
 const ico=(k,sz)=>ICONS[k]?`<svg class="i" width="${sz||18}" height="${sz||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`:'';
-const DBICON={tasks:'check',projects:'folder',goals:'target',areas:'compass',clients:'users',payments:'card'};
+const DBICON={tasks:'check',projects:'folder',goals:'target',areas:'compass',clients:'users',payments:'card',sources:'video',posts:'calendar'};
 const dIco=(d,sz)=>ico(ICONS[d&&d.icon]?d.icon:(d&&DBICON[d.key])||'table',sz);
 const pIco=(p,sz)=>ICONS[p&&p.icon]?ico(p.icon,sz):'';
 const PALETTE=['#9B6FE8','#5B2FBE','#F2EDE2','#8E8A98'];
@@ -1169,7 +1214,7 @@ function render(){
   if(!S.me)return;
   applyBg();KA=null;
   const y=window.scrollY,same=render._last===location.hash;render._last=location.hash;
-  const V={today:vToday,fin:vFin,area:vArea,db:vDb,page:vPage,trash:vTrash,settings:vSettings}[R.name]||vToday;
+  const V={content:vContent,today:vToday,fin:vFin,area:vArea,db:vDb,page:vPage,trash:vTrash,settings:vSettings}[R.name]||vToday;
   $('root').innerHTML=`<div class="app">${side()}<main class="main">${tnav()}${V()}</main></div>
     <div class="scrim ${UI.drawerOpen?'on':''}" id="scrim" onclick="UI.drawer(false)"></div>
     <button class="burger" onclick="UI.drawer(true)" aria-label="Меню"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -1200,6 +1245,8 @@ function side(){
     <button class="nav ${R.name==='today'||R.name==='fin'?'on':''}" onclick="go('#/today')"><span class="ic">${ico('home')}</span><span class="lbl">Главная</span></button>
     <div class="grp"><span class="mono">Направления</span>${A?`<button onclick="UI.newArea()" title="Новое направление">${ico('plus',14)}</button>`:''}</div>
     ${areas.map(a=>`<button class="nav ${R.name==='area'&&R.id===a.id?'on':''}" onclick="go('#/area/${a.id}')"><span class="ic">${logoEl(a,20)}</span><span class="lbl">${esc(titleOf(a))}</span></button>${tree(a)}`).join('')}
+    <div class="grp"><span class="mono">Контент-завод</span></div>
+    ${[['today','spark','Сегодня'],['board','list','Конвейер'],['cal','calendar','Календарь']].map(([k,i,n])=>`<button class="nav ${R.name==='content'&&R.id===k?'on':''}" onclick="go('#/content/${k}')"><span class="ic">${ico(i)}</span><span class="lbl">${n}</span></button>`).join('')}
     <div class="grp"><span class="mono">Общее</span><button onclick="UI.newDb()" title="Новая база">${ico('plus',14)}</button></div>
     ${dbs.map(d=>`<button class="nav ${R.name==='db'&&R.id===d.id?'on':''}" onclick="go('#/db/${d.id}')"><span class="ic">${dIco(d)}</span><span class="lbl">${esc(d.title)}</span>${d.restricted?`<span class="lk">${ico('lock',13)}</span>`:''}</button>`).join('')}
     ${favs.length?`<div class="grp"><span class="mono">Избранное</span></div>${favs.map(p=>`<button class="nav ${R.id===p.id?'on':''}" onclick="go('#/p/${p.id}')"><span class="ic">${pIco(p)||ico('star')}</span><span class="lbl">${esc(titleOf(p))}</span></button>`).join('')}`:''}
@@ -1220,7 +1267,7 @@ function logoEl(a,sz){const k=P(a,'logo');sz=sz||26;
 function initials(n){const q=String(n).split(/[\s.\-_]+/).filter(Boolean);return(q.length>1?q[0][0]+q[1][0]:(q[0]||'?')[0]).toUpperCase()}
 function tnav(){
   const home=R.name==='today',con=home||R.name==='area',pg=R.id&&page(R.id),d=R.name==='db'&&db(R.id);
-  const name=home?'Главная':R.name==='fin'?'Финансы':R.name==='trash'?'Корзина':R.name==='settings'?'Настройки':d?d.title:pg?titleOf(pg):'';
+  const name=home?'Главная':R.name==='content'?'Контент':R.name==='fin'?'Финансы':R.name==='trash'?'Корзина':R.name==='settings'?'Настройки':d?d.title:pg?titleOf(pg):'';
   const T=con?tabsAll():[],cur=con?tabIx():0;
   return`<header class="tnav ${home?'':'sub'}"><div class="tl-l">${home?'':`<button class="backb" onclick="UI.back()" aria-label="Назад" title="Назад">${ico('back',19)}</button>`}<div class="crumb"><span onclick="go('#/today')">Управление</span> / <b>${esc(name)}</b></div></div>
     ${con?`<nav class="htabs">${T.map((x,i)=>tabVis(x)?`<button class="${cur===i?'on':''}" onclick="UI.tabGo(${i})">${esc(x.title)}</button>`:'').join('')}<button class="tmore" onclick="UI.tabMenu(event)" aria-label="Вкладки" title="Вкладки: добавить, переименовать, убрать">${ico('more',16)}</button></nav>`:''}
@@ -1526,6 +1573,10 @@ function defTabs(a){const mk=(id,title,rows)=>({id,title,layout:rows.map(([t,w,h
     :[mk('ov','Обзор',[['a_goals',6,4],['a_projects',6,4],['a_clients',12,4]]),mk('tk','Задачи',[['p_board']]),mk('nt','Заметки',[['a_notes',12,6]])]}
 const isFull=w=>FULLW.includes(w.type)||!!w.full;
 const SYSDB={
+  sources:{title:'Исходники',icon:'video',schema:A=>[{id:'stage',name:'Этап',type:'status',options:[{id:'idea',name:'Идея',color:'#8E8A98'},{id:'script',name:'Сценарий',color:'#F2EDE2'},{id:'shoot',name:'Съёмка',color:'#9B6FE8'},{id:'edit',name:'Монтаж',color:'#9B6FE8'},{id:'review',name:'Одобрение',color:'#9B6FE8'},{id:'ready',name:'Готово',color:'#F2EDE2'},{id:'done',name:'Вышло',color:'#8E8A98'}]},{id:'area',name:'Направление',type:'relation',db:A},{id:'rubric',name:'Рубрика',type:'select',options:[]},{id:'funnel',name:'Этап воронки',type:'select',options:[{id:'attention',name:'Внимание',color:'#8E8A98'},{id:'trust',name:'Доверие',color:'#F2EDE2'},{id:'action',name:'Действие',color:'#9B6FE8'}]},{id:'format',name:'Формат',type:'select',options:[{id:'reels',name:'Reels 9:16',color:'#9B6FE8'},{id:'carousel',name:'Карусель',color:'#F2EDE2'},{id:'post',name:'Пост',color:'#F2EDE2'},{id:'stories',name:'Сторис',color:'#8E8A98'},{id:'long',name:'Длинное видео',color:'#9B6FE8'}]},{id:'due',name:'Срок',type:'date'},{id:'cta',name:'Призыв',type:'text'},{id:'owner',name:'Отвечает',type:'person'},{id:'link',name:'Файлы',type:'url'}],
+    views:[['Конвейер','board',{group_by:'stage'}],['Таблица','table',{}]],tpl:[],rows:[]},
+  posts:{title:'Публикации',icon:'calendar',needs:'sources',schema:(A,K)=>[{id:'source',name:'Исходник',type:'relation',db:K('sources')},{id:'platform',name:'Площадка',type:'select',options:[{id:'ig',name:'Instagram',color:'#9B6FE8'},{id:'tt',name:'TikTok',color:'#F2EDE2'},{id:'yts',name:'YouTube Shorts',color:'#9B6FE8'},{id:'yt',name:'YouTube',color:'#F2EDE2'},{id:'tg',name:'Telegram',color:'#9B6FE8'},{id:'th',name:'Threads',color:'#8E8A98'},{id:'li',name:'LinkedIn',color:'#8E8A98'}]},{id:'date',name:'Дата',type:'date'},{id:'time',name:'Время',type:'text'},{id:'status',name:'Статус',type:'status',options:[{id:'plan',name:'План',color:'#8E8A98'},{id:'ready',name:'Готово к выходу',color:'#9B6FE8'},{id:'done',name:'Вышло',color:'#F2EDE2'}]},{id:'area',name:'Направление',type:'relation',db:A},{id:'cta',name:'Призыв',type:'text'},{id:'link',name:'Ссылка',type:'url'},{id:'v48',name:'Просмотры 48 ч',type:'number'},{id:'v7',name:'Просмотры 7 д',type:'number'},{id:'leads',name:'Заявки',type:'number'}],
+    views:[['Календарь','calendar',{date_prop:'date'}],['Таблица','table',{sorts:[{dir:'desc',prop:'date'}]}]],tpl:[],rows:[]},
   journal:{title:'Журнал управления',icon:'book',schema:A=>[{id:'type',name:'Что это',type:'select',options:[{id:'problem',name:'Проблема',color:'#9B6FE8'},{id:'decision',name:'Решение',color:'#F2EDE2'},{id:'review',name:'Недельный разбор',color:'#8E8A98'}]},{id:'status',name:'Статус',type:'status',options:[{id:'open',name:'Открыто',color:'#9B6FE8'},{id:'done',name:'Закрыто',color:'#F2EDE2'}]},{id:'date',name:'Дата',type:'date'},{id:'area',name:'Направление',type:'relation',db:A},{id:'owner',name:'Отвечает',type:'person'}],
     views:[['Открытые проблемы','list',{filters:[{op:'is',prop:'type',value:'problem'},{op:'is_not',prop:'status',value:'done'}]}],['Решения','list',{filters:[{op:'is',prop:'type',value:'decision'}],sorts:[{dir:'desc',prop:'date'}]}],['Разборы','list',{filters:[{op:'is',prop:'type',value:'review'}],sorts:[{dir:'desc',prop:'date'}]}],['Всё','table',{}]],
     tpl:[['Недельный разбор',{type:'review',status:'open'},['Что сделано','Что вышло в эфир и что это дало в цифрах','Деньги: пришло, ушло, остаток','Что мешало','Одно решение на следующую неделю и что ради него убираем']]],rows:[]},
@@ -2034,6 +2085,56 @@ function listRow(d,v,p){const T=d.key==='tasks';
   return`<div class="row" data-pid="${p.id}" onclick="go('#/p/${p.id}')">${T?checkEl(p):`<span class="ric">${pIco(p,17)||ico(DBICON[d.key]||'file',17)}</span>`}<div class="t">${esc(titleOf(p))}</div><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:55%">${shown(d,v).filter(x=>!(v.config.filters||[]).some(f=>f.prop===x.id&&f.op==='is')).slice(0,4).map(x=>pvx(d,p,x.id)).join('')}</div>${moreB(p.id)}</div>`}
 
 /* ── страница ── */
+
+/* ── контент-завод ── */
+const CZ={dir:'',wk:0};
+function czMon(off){const d=new Date(TODAY()+'T12:00:00');const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w+7*off);return iso(d)}
+function czIn(p){return!CZ.dir||(P(p,'area')||[]).includes(CZ.dir)}
+function czPre(){return CZ.dir?{area:[CZ.dir]}:{}}
+function czJ(o){return JSON.stringify(o).replace(/"/g,'&quot;')}
+function czAreaN(p){const a=(P(p,'area')||[])[0],x=a&&page(a);return x?titleOf(x):''}
+function czPostT(p){const s=(P(p,'source')||[])[0],x=s&&page(s);return(p.title||'').trim()||(x?titleOf(x):'')||'Без названия'}
+function vContent(){
+  const SD=dbKey('sources'),PD=dbKey('posts'),k=R.id;
+  if(!SD||!PD)return`<div class="tile cz-mk"><h3 class="h3">Контент-завод</h3><p>Две базы: исходники (ролик, съёмка, мысль) и публикации (исходник на конкретной площадке в конкретный день). Клиенты и оплаты получат поле «Из публикации».</p><button class="btn gl p" onclick="UI.mkSys('posts')">${ico('plus',15)} Создать базы контента</button></div>`;
+  const areas=KP('areas').filter(a=>!a.archived).sort((a,b)=>a.sort-b.sort);
+  const top=`<div class="cz-top"><div class="cz-tabs">${[['today','Сегодня'],['board','Конвейер'],['cal','Календарь']].map(([x,n])=>`<button class="${k===x?'on':''}" onclick="go('#/content/${x}')">${n}</button>`).join('')}</div>
+    <div class="cz-dir"><button class="${CZ.dir?'':'on'}" onclick="CZ.dir='';render()">Все</button>${areas.map(a=>`<button class="${CZ.dir===a.id?'on':''}" onclick="CZ.dir='${a.id}';render()">${esc(titleOf(a))}</button>`).join('')}</div>
+    <span class="cz-sp"></span><button class="btn gl p sm" onclick="UI.newIn('${SD.id}',${czJ({stage:'idea',...czPre()})})">${ico('plus',14)} Исходник</button></div>`;
+  return top+(k==='board'?czBoard(SD):k==='cal'?czCal(SD,PD):czToday(SD,PD))}
+function czToday(SD,PD){
+  const t=TODAY(),src=pagesOf(SD.id).filter(p=>!p.archived&&!p.is_template&&czIn(p)),pst=pagesOf(PD.id).filter(p=>!p.archived&&!p.is_template&&czIn(p));
+  const st=p=>P(p,'stage'),sn=p=>(optOf(SD,'stage',st(p))||{}).name||'';
+  const old=Date.now()-3*864e5,stuck=src.filter(p=>!['idea','done','ready'].includes(st(p))&&new Date(p.updated_at).getTime()<old);
+  const days=[0,1,2,3,4,5,6].map(i=>addD(t,i)).filter(d=>!pst.some(p=>String(P(p,'date')||'').slice(0,10)===d));
+  const need=pst.filter(p=>{const d=String(P(p,'date')||'').slice(0,10);return P(p,'status')==='done'&&d&&d<=addD(t,-2)&&d>=addD(t,-9)&&(P(p,'v48')==null)});
+  const WD=['вс','пн','вт','ср','чт','пт','сб'],dn=d=>WD[new Date(d+'T12:00:00').getDay()]+' '+(+d.slice(8));
+  const al=[];
+  if(days.length)al.push(`<button class="tile cz-a" onclick="go('#/content/cal')">${ico('calendar',18)}<span><b>${days.length===1?'День без публикаций':'Дни без публикаций: '+days.length}</b><small>${days.slice(0,5).map(dn).join(', ')}</small></span></button>`);
+  if(stuck.length)al.push(`<button class="tile cz-a" onclick="go('#/p/${stuck[0].id}')">${ico('bolt',18)}<span><b>Стоит больше 3 дней: ${stuck.length}</b><small>${esc(titleOf(stuck[0]))} · ${esc(sn(stuck[0]))}</small></span></button>`);
+  if(need.length)al.push(`<button class="tile cz-a" onclick="UI.peek('${need[0].id}')">${ico('chart',18)}<span><b>Внести цифры: ${need.length}</b><small>${esc(czPostT(need[0]))}</small></span></button>`);
+  const row=p=>`<div class="cz-r" onclick="go('#/p/${p.id}')"><span class="cz-ck"></span><div class="w">${esc(titleOf(p)||'Без названия')}<small>${[czAreaN(p),sn(p)].filter(Boolean).map(esc).join(' · ')}</small></div></div>`;
+  const prow=p=>{const pl=(optOf(PD,'platform',P(p,'platform'))||{}).name||'';return`<div class="cz-r" onclick="UI.peek('${p.id}')"><button class="cz-ck" title="Вышло" onclick="event.stopPropagation();DB.setProp(page('${p.id}'),'status','done')"></button><div class="w">${esc(czPostT(p))}<small>${[pl,P(p,'time'),czAreaN(p)].filter(Boolean).map(esc).join(' · ')}</small></div></div>`};
+  const col=(h,l,f)=>`<div class="tile cz-c"><div class="cz-h"><h3>${h}</h3><span>${l.length||''}</span></div>${l.map(f).join('')||'<div class="cz-e">Пусто</div>'}</div>`;
+  const today=pst.filter(p=>String(P(p,'date')||'').slice(0,10)===t&&P(p,'status')!=='done').sort((a,b)=>String(P(a,'time')||'').localeCompare(String(P(b,'time')||'')));
+  return(al.length?`<div class="cz-al">${al.join('')}</div>`:'')+`<div class="cz-3">${col('Снять',src.filter(p=>st(p)==='shoot'),row)}${col('Смонтировать и одобрить',src.filter(p=>['edit','review'].includes(st(p))),row)}${col('Выложить сегодня',today,prow)}</div>`}
+function czBoard(SD){KA=CZ.dir||null;return wKView({key:'sources',vname:'Конвейер'})}
+function czCal(SD,PD){
+  const m=czMon(CZ.wk),ds=[0,1,2,3,4,5,6].map(i=>addD(m,i)),t=TODAY(),WD=['пн','вт','ср','чт','пт','сб','вс'];
+  const pst=pagesOf(PD.id).filter(p=>!p.archived&&!p.is_template&&czIn(p)&&ds.includes(String(P(p,'date')||'').slice(0,10)));
+  const pl=(propDef(PD,'platform')||{}).options||[];
+  const e=new Date(ds[6]+'T12:00:00'),b=new Date(m+'T12:00:00');
+  const ttl=b.getMonth()===e.getMonth()?`${b.getDate()}–${e.getDate()} ${MNL[e.getMonth()]}`:`${b.getDate()} ${MNL[b.getMonth()]} – ${e.getDate()} ${MNL[e.getMonth()]}`;
+  let h='<div class="h"></div>'+ds.map((d,i)=>{const n=pst.filter(p=>String(P(p,'date')).slice(0,10)===d).length;return`<div class="h ${d===t?'td':''}">${WD[i]}<b>${+d.slice(8)}</b>${n?'':'<small>нет публикаций</small>'}</div>`}).join('');
+  for(const o of pl){h+=`<div class="pl">${esc(o.name)}</div>`;
+    for(const d of ds){const l=pst.filter(p=>P(p,'platform')===o.id&&String(P(p,'date')).slice(0,10)===d).sort((a,b)=>String(P(a,'time')||'').localeCompare(String(P(b,'time')||'')));
+      h+='<div>'+l.map(p=>{const s=P(p,'status');return`<button class="cz-p ${s==='ready'?'rdy':s==='done'?'dn':''}" onclick="UI.peek('${p.id}')">${esc(czPostT(p))}<i>${[P(p,'time'),CZ.dir?'':czAreaN(p)].filter(Boolean).map(esc).join(' · ')}</i></button>`}).join('')+
+        `<button class="cz-add" title="Добавить публикацию" onclick="UI.newIn('${PD.id}',${czJ({date:d,platform:o.id,status:'plan',...czPre()})})">+</button></div>`}}
+  const nop=pagesOf(PD.id).filter(p=>!p.archived&&!p.is_template&&czIn(p)&&ds.includes(String(P(p,'date')||'').slice(0,10))&&!P(p,'platform'));
+  return`<div class="tile cz-cal"><div class="cz-wk"><h3>${ttl}</h3><button onclick="CZ.wk--;render()" aria-label="Прошлая неделя">‹</button><button onclick="CZ.wk=0;render()">Эта неделя</button><button onclick="CZ.wk++;render()" aria-label="Следующая неделя">›</button><button onclick="go('#/db/${PD.id}')">Все</button></div>
+    <div class="cz-sc"><div class="cz-g">${h}</div></div><div class="cz-ml">${ds.map((d,i)=>{const l=pst.filter(p=>String(P(p,'date')).slice(0,10)===d).sort((a,b)=>String(P(a,'time')||'').localeCompare(String(P(b,'time')||'')));return`<div class="cz-md"><h4>${WD[i]} ${+d.slice(8)}${d===t?' · сегодня':''}<small>${l.length?'':'нет публикаций'}</small></h4>${l.map(p=>{const s=P(p,'status');return`<button class="cz-p ${s==='ready'?'rdy':s==='done'?'dn':''}" onclick="UI.peek('${p.id}')">${esc(czPostT(p))}<i>${[(optOf(PD,'platform',P(p,'platform'))||{}).name,P(p,'time'),CZ.dir?'':czAreaN(p)].filter(Boolean).map(esc).join(' · ')}</i></button>`}).join('')}<button class="cz-add" onclick="UI.newIn('${PD.id}',${czJ({date:d,status:'plan',...czPre()})})">+</button></div>`}).join('')}</div>
+    ${nop.length?`<div class="cz-e">Без площадки: ${nop.map(p=>`<a class="lnk" onclick="UI.peek('${p.id}')">${esc(czPostT(p))}</a>`).join(', ')}</div>`:''}
+    <div class="cz-lg"><span><s class="r"></s>Готово к выходу</span><span><s></s>План</span><span><s class="o"></s>Вышло</span></div></div>`}
 function vPage(){
   const p=page(R.id);if(!p)return'<div class="empty">Страница не найдена или удалена</div>';
   const d=db(p.database_id);
@@ -2078,7 +2179,7 @@ function backlinks(p){
   for(const d of S.dbs){for(const r of(d.schema||[]).filter(x=>x.type==='relation'&&x.db===p.database_id)){groups.push({d,r,l:pagesOf(d.id).filter(x=>(P(x,r.id)||[]).includes(p.id))})}}
   return groups.filter(g=>g.l.length||['tasks','clients','payments','projects'].includes(g.d.key)).map(({d,r,l})=>`<div class="backl"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px"><span class="mono">${esc(d.title)} · ${esc(r.name)} · ${l.length}</span>
     <button class="btn ghost sm" onclick="UI.newIn('${d.id}',{'${r.id}':['${p.id}']})">+ добавить</button></div>
-    ${l.length?`<div class="tile" style="padding:4px 16px">${l.sort((a,b)=>isDone(a)-isDone(b)).slice(0,40).map(x=>d.key==='tasks'?rowT(x,(optOf(d,'status',P(x,'status'))||{}).name):`<div class="row" onclick="go('#/p/${x.id}')"><span class="ric">${pIco(x,17)||ico(DBICON[d.key]||'file',17)}</span><div class="t">${esc(titleOf(x))}</div>${(d.schema||[]).filter(s=>s.type==='status'||s.type==='date'||s.id==='amount').slice(0,3).map(s=>val(d,x,s.id)).join('')}</div>`).join('')}</div>`:''}</div>`).join('')}
+    ${l.length?`<div class="tile" style="padding:4px 16px">${l.sort((a,b)=>isDone(a)-isDone(b)).slice(0,40).map(x=>d.key==='tasks'?rowT(x,(optOf(d,'status',P(x,'status'))||{}).name):`<div class="row" onclick="go('#/p/${x.id}')"><span class="ric">${pIco(x,17)||ico(DBICON[d.key]||'file',17)}</span><div class="t">${esc(d.key==='posts'?((optOf(d,'platform',P(x,'platform'))||{}).name||czPostT(x))+(P(x,'time')?' · '+P(x,'time'):''):titleOf(x))}</div>${(d.schema||[]).filter(s=>s.type==='status'||s.type==='date'||s.id==='amount').slice(0,3).map(s=>val(d,x,s.id)).join('')}</div>`).join('')}</div>`:''}</div>`).join('')}
 
 /* ── редактор блоков ── */
 const SHORT=[[/^# /,'h1'],[/^## /,'h2'],[/^### /,'h3'],[/^[-*•] /,'bullet'],[/^1[.)] /,'number'],[/^\[\] /,'todo'],[/^> /,'quote'],[/^---$/,'divider'],[/^``` ?/,'code']];
@@ -2354,12 +2455,13 @@ const UI={
   setDim(v){UI.homeProps({dim:v/100})},
   allChanges(){UI.sheet(`<div class="hd"><span class="mono">Последние изменения</span><button onclick="UI.close()">${XI}</button></div><div style="max-height:62vh;overflow:auto">${feed(60)}</div>`)},
   prioSet(id,i,k,v){const a=page(id);if(!a)return;const l=clone(P(a,'prio')||[]);while(l.length<3)l.push({});l[i]={...l[i],[k]:v};DB.setProp(a,'prio',l)},
-  async mkSys(key){const sy=SYSDB[key],A=dbKey('areas');if(!sy||dbKey(key))return;const a=bArea();
-    const d=await DB.ins('os_databases',{key,title:sy.title,icon:sy.icon,schema:sy.schema(A?A.id:null),restricted:false,archived:false,description:''});
+  async mkSys(key,quiet){const sy=SYSDB[key],A=dbKey('areas');if(!sy||dbKey(key))return;if(sy.needs)await UI.mkSys(sy.needs,true);const a=bArea();
+    const d=await DB.ins('os_databases',{key,title:sy.title,icon:sy.icon,schema:sy.schema(A?A.id:null,k=>{const x=dbKey(k);return x?x.id:null}),restricted:false,archived:false,description:''});
     for(let i=0;i<sy.views.length;i++){const[name,type,config]=sy.views[i];await DB.ins('os_views',{database_id:d.id,name,type,config,sort:i})}
     for(const[title,props,heads]of sy.tpl)await DB.ins('os_pages',{database_id:d.id,title,is_template:true,props,blocks:heads.flatMap(x=>[{id:uid(),type:'h2',text:x},{id:uid(),type:'p',text:''}])});
     for(const[title,props]of sy.rows)await DB.ins('os_pages',{database_id:d.id,title,props:{...props,mode:'manual',...(a?{area:[a.id]}:{})}});
-    UI.toast('База «'+sy.title+'» создана');render()},
+    if(key==='posts')for(const k of['clients','payments']){const x=dbKey(k);if(x&&!propDef(x,'post'))await DB.upd('os_databases',x.id,{schema:[...(x.schema||[]),{id:'post',name:'Из публикации',type:'relation',db:d.id}]})}
+    if(!quiet){UI.toast('База «'+sy.title+'» создана');render()}},
   saveTabs(t){const a=bArea();if(a)return DB.setProp(a,'tabs',t);const h=homePage();return h?DB.upd('os_pages',h.id,{props:{...h.props,tabs:t}}):DB.ins('os_pages',{title:'Главная',props:{system:'home',tabs:t}})},
   saveLayout(L){const t=clone(tabsAll());t[tabIx()].layout=L;return UI.saveTabs(t)},
   homeReset(){if(!confirm('Вернуть вкладки и блоки этой страницы как было по умолчанию?'))return;const old=clone(tabsAll());UI.saveTabs(null);UI.toastU('Страница сброшена',()=>UI.saveTabs(old))},
@@ -2591,7 +2693,7 @@ function parentHash(){
 function route(){
   const cur=location.hash||'#/today';if(navBack)navBack=false;else if(NAVH[NAVH.length-1]!==cur)NAVH.push(cur);
   const h=location.hash.replace(/^#\/?/,'');const [a,b,c]=h.split('/');
-  R=a==='area'&&b?{name:'area',id:b}:a==='db'&&b?{name:'db',id:b,view:c}:a==='p'&&b?{name:'page',id:b}:a==='fin'?{name:'fin'}:a==='trash'?{name:'trash'}:a==='settings'?{name:'settings'}:{name:'today'};
+  R=a==='area'&&b?{name:'area',id:b}:a==='db'&&b?{name:'db',id:b,view:c}:a==='p'&&b?{name:'page',id:b}:a==='fin'?{name:'fin'}:a==='content'?{name:'content',id:b||'today'}:a==='trash'?{name:'trash'}:a==='settings'?{name:'settings'}:{name:'today'};
   ED.slashClose();UI.close();UI.menuClose();pending=false;UI.homeEdit=false;
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   render();if(R.name==='settings')UI.tokens()}
@@ -2633,6 +2735,14 @@ function demo(){
   const tpl=pg('d5','Лид из директа',{stage:'lead',kind:'client',source:'ig'},{icon:'message',is_template:true,blocks:[{id:'t1',type:'h2',text:'Запрос своими словами'},{id:'t2',type:'p',text:''}]});
   S.pages=[...A,G,Pp,Pl,...tasks,...cl,...pay,guide,tpl];
   S.activity=[{id:1,at:now,actor:'Claude',action:'insert',entity:'tasks',entity_id:tasks[1].id,title:tasks[1].title}];
+  {const sd=D('d7','sources','Исходники','video',7,false,SYSDB.sources.schema('d1')),pd=D('d8','posts','Публикации','calendar',8,false,SYSDB.posts.schema('d1',()=>'d7'));S.dbs.push(sd,pd);
+   S.views.push(V('d7','Конвейер','board',{group_by:'stage'},0),V('d7','Таблица','table',{},1),V('d8','Календарь','calendar',{date_prop:'date'},0),V('d8','Таблица','table',{},1));
+   const old=new Date(Date.now()-5*864e5).toISOString();
+   const X=(t,stage,ar,extra)=>pg('d7',t,{stage,area:[A[ar].id],format:'reels'},extra||{});
+   const sr=[X('30 days · День 7','edit',1),X('30 days · День 8','script',1),X('«Думаю» к Новому году','shoot',2),X('Закреп The VOLYO Advent','review',1,{updated_at:old}),X('Как устроен мой контент-завод','idea',2),X('Теперь нельзя','done',2),X('Дневник · итог','edit',2)];
+   const Q=(si,pl,dd,tm,st)=>pg('d8','',{source:[sr[si].id],platform:pl,date:addD(t0,dd),time:tm,status:st,area:(P(sr[si],'area'))});
+   const ps=[Q(0,'ig',0,'19:00','ready'),Q(0,'tt',0,'19:30','ready'),Q(0,'yts',0,'20:00','plan'),Q(3,'ig',1,'12:00','plan'),Q(1,'ig',2,'19:00','plan'),Q(2,'ig',3,'18:00','plan'),Q(2,'tg',3,'18:30','plan'),Q(6,'th',4,'20:00','plan'),Q(5,'ig',-3,'19:00','done'),Q(5,'tt',-3,'19:30','done')];
+   S.pages.push(...sr,...ps)}
   S.me={name:'victoria',role:'owner',display:'Виктория'};route()}
 
 /* ── старт ── */
