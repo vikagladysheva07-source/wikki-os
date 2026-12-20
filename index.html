@@ -1041,6 +1041,9 @@ button.chipx.act:hover{color:var(--tx);box-shadow:inset 0 0 0 1px rgba(155,111,2
 @media (max-width:1000px){.cz-al,.cz-3{grid-template-columns:1fr}}
 @media (max-width:700px){.cz-sc{display:none}.cz-ml{display:block}.cz-wk{flex-wrap:wrap}.cz-wk h3{width:100%}.cz-top{gap:10px}.cz-tabs{width:100%}.cz-tabs button{flex:1;padding:8px 4px}.cz-dir{flex-wrap:nowrap;overflow-x:auto;width:100%}.cz-c,.cz-cal{padding:16px}}
 </style>
+<link rel="stylesheet" href="agent-team.css">
+<script src="agent-registry.js"></script>
+<script src="agent-team.js"></script>
 </head>
 <body>
 <div class="glow"></div>
@@ -1203,18 +1206,75 @@ function logDemo(action,p){S.activity.unshift({id:Date.now(),at:new Date().toISO
 
 /* ── отрисовка ── */
 let rT=null,pending=false;
-const editing=()=>{const a=document.activeElement;return!!(a&&(a.isContentEditable||(/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest('#root'))))};
+const editing=()=>{if($('managementWorkspace')?.contentDocument?.querySelector('dialog[open]'))return true;const a=document.activeElement;return!!(a&&(a.isContentEditable||(/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest('#root'))))};
 function sched(){if(editing()){pending=true;return}cancelAnimationFrame(rT);rT=requestAnimationFrame(render)}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!editing()){pending=false;render()}},250));
+
+window.WikkiHost={
+  async open(){
+    if(!owner())throw Error('Нужен доступ владельца');
+    const key=DEMO?'demo':K();
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('management-v25:'+key));
+    const store='wos-v25-'+Array.from(new Uint8Array(hash).slice(0,12)).join('-');
+    const cipher=await crypto.subtle.importKey('raw',hash,'AES-GCM',false,['encrypt','decrypt']);
+    let stored=localStorage.getItem(store), queue=Promise.resolve();
+    const valid=()=>owner()&&(DEMO||K()===key);
+    const saved=stored?JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(JSON.parse(stored).iv)},cipher,new Uint8Array(JSON.parse(stored).data)))):{};
+    function save(str){
+      queue=queue.then(async()=>{
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},cipher,new TextEncoder().encode(str)));
+        if(!valid()||localStorage.getItem(store)!==stored)throw Error('Открыта другая версия. Обнови страницу.');
+        const value=JSON.stringify({iv:[...iv],data:[...data]});
+        localStorage.setItem(store,value);stored=value;
+      });
+      return queue;
+    }
+    const ids=new Map(),rows=k=>KP(k).map(p=>{ids.set(p.id,p.updated_at);return clone(p)});
+    const data={areas:rows('areas'),goals:rows('goals'),tasks:rows('tasks'),projects:rows('projects'),metrics:rows('volyo_metrics')};
+    async function commit(type,id,title,props){
+      if(!valid()||!['tasks','projects'].includes(type))throw Error('Проверь доступ');
+      const db=dbKey(type),old=page(id);
+      if(!db||!title.trim())throw Error('Проверь название и базу');
+      if(ids.has(id)){
+        if(!live(old)||old.database_id!==db.id||ids.get(id)!==old.updated_at)throw Error('Запись изменилась. Сверь с оригиналом.');
+        if(!DEMO){
+          const fresh=(await api('list','os_pages')).find(p=>p.id===id);
+          if(!fresh||fresh.updated_at!==old.updated_at)throw Error('Запись изменилась. Сверь с оригиналом.');
+        }
+        await DB.upd('os_pages',id,{title,props:{...old.props,...props}});
+        if(old.title!==title||Object.keys(props).some(k=>JSON.stringify(props[k])!==JSON.stringify(old.props[k])))throw Error('База не подтвердила запись');
+      }else{
+        if(old)throw Error('Запись уже существует');
+        await DB.ins('os_pages',{id,database_id:db.id,title,props,blocks:[]});
+      }
+      if(!DEMO){
+        const fresh=(await api('list','os_pages')).find(p=>p.id===id);
+        if(!fresh||fresh.title!==title)throw Error('Проверь результат записи в классической версии');
+        Object.assign(page(id),fresh);
+      }
+      ids.set(id,page(id).updated_at);return page(id).updated_at;
+    }
+    return {data,saved,save,commit,today:TODAY(),uid,demo:DEMO,visit(target){
+      if(!valid())return;
+      if(target.startsWith('agent:')&&ids.has(target.slice(6)))return go('#/agents/'+target.slice(6));const link={classic:'today',crm:'db/'+dbKey('clients')?.id,content:'content',finance:'fin',runner:'agents',settings:'settings',processes:'db/'+dbKey('processes')?.id,goals:'db/'+dbKey('goals')?.id}[target];
+      if(link||ids.has(target))go('#/'+(link||'p/'+target));
+    }};
+  }
+};
 
 function render(){
   if(UI._reopen)setTimeout(()=>{const c=UI._reopen;UI._reopen=null;const bd=[...document.querySelectorAll('.board')].find(b=>b.dataset.db===c.db&&(b.dataset.lane||'')===c.lane);const col=bd&&[...bd.querySelectorAll('.col')].find(x=>x.dataset.v===c.v);const b=col&&col.querySelector('.addc');if(b)UI.colAdd(b,c.preset)},30);
   setTimeout(()=>document.querySelectorAll('textarea.afocus').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'}),0);
   setTimeout(()=>UI.peekRefresh&&UI.peekRefresh(),0);
   if(!S.me)return;
+  if(owner()&&(!location.hash||location.hash==='#/workspace')){
+    if(!$('managementWorkspace'))$('root').innerHTML='<iframe title="WIKKI.MANAGEMENT" id="managementWorkspace" style="position:fixed;inset:0;width:100%;height:100%;border:0;background:#0d0e16;z-index:10" src="./workspace.html"></iframe>';
+    return;
+  }
   applyBg();KA=null;
   const y=window.scrollY,same=render._last===location.hash;render._last=location.hash;
-  const V={content:vContent,today:vToday,fin:vFin,area:vArea,db:vDb,page:vPage,trash:vTrash,settings:vSettings}[R.name]||vToday;
+  const V={agents:vAgents,content:vContent,today:vToday,fin:vFin,area:vArea,db:vDb,page:vPage,trash:vTrash,settings:vSettings}[R.name]||vToday;
   $('root').innerHTML=`<div class="app">${side()}<main class="main">${tnav()}${V()}</main></div>
     <div class="scrim ${UI.drawerOpen?'on':''}" id="scrim" onclick="UI.drawer(false)"></div>
     <button class="burger" onclick="UI.drawer(true)" aria-label="Меню"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -1242,9 +1302,11 @@ function side(){
     return k?`<div class="ntree">${k}</div>`:''};
   return`<aside class="side ${UI.drawerOpen?'open':''}" id="side"><div class="sbi">
     <div class="brand"><img src="icon-192.png" alt=""><div><b>WIKKI.MANAGEMENT</b></div></div>
+    ${owner()?`<button class="nav" onclick="go('#/workspace')"><span class="ic">${ico('home')}</span><span class="lb">WIKKI.MANAGEMENT</span></button>`:''}
     <button class="nav ${R.name==='today'||R.name==='fin'?'on':''}" onclick="go('#/today')"><span class="ic">${ico('home')}</span><span class="lbl">Главная</span></button>
     <div class="grp"><span class="mono">Направления</span>${A?`<button onclick="UI.newArea()" title="Новое направление">${ico('plus',14)}</button>`:''}</div>
     ${areas.map(a=>`<button class="nav ${R.name==='area'&&R.id===a.id?'on':''}" onclick="go('#/area/${a.id}')"><span class="ic">${logoEl(a,20)}</span><span class="lbl">${esc(titleOf(a))}</span></button>${tree(a)}`).join('')}
+     ${owner()? `<button class="nav ${R.name==='agents'?'on':''}" onclick="go('#/agents')"><span class="ic">${ico('users')}</span><span class="lbl">AI-команда</span></button>`:''}
     <div class="grp"><span class="mono">Контент-завод</span></div>
     ${[['today','spark','Сегодня'],['board','list','Конвейер'],['cal','calendar','Календарь']].map(([k,i,n])=>`<button class="nav ${R.name==='content'&&R.id===k?'on':''}" onclick="go('#/content/${k}')"><span class="ic">${ico(i)}</span><span class="lbl">${n}</span></button>`).join('')}
     <div class="grp"><span class="mono">Общее</span><button onclick="UI.newDb()" title="Новая база">${ico('plus',14)}</button></div>
@@ -1267,7 +1329,7 @@ function logoEl(a,sz){const k=P(a,'logo');sz=sz||26;
 function initials(n){const q=String(n).split(/[\s.\-_]+/).filter(Boolean);return(q.length>1?q[0][0]+q[1][0]:(q[0]||'?')[0]).toUpperCase()}
 function tnav(){
   const home=R.name==='today',con=home||R.name==='area',pg=R.id&&page(R.id),d=R.name==='db'&&db(R.id);
-  const name=home?'Главная':R.name==='content'?'Контент':R.name==='fin'?'Финансы':R.name==='trash'?'Корзина':R.name==='settings'?'Настройки':d?d.title:pg?titleOf(pg):'';
+  const name=home?'Главная':R.name==='content'?'Контент':R.name==='agents'?'AI-команда':R.name==='fin'?'Финансы':R.name==='trash'?'Корзина':R.name==='settings'?'Настройки':d?d.title:pg?titleOf(pg):'';
   const T=con?tabsAll():[],cur=con?tabIx():0;
   return`<header class="tnav ${home?'':'sub'}"><div class="tl-l">${home?'':`<button class="backb" onclick="UI.back()" aria-label="Назад" title="Назад">${ico('back',19)}</button>`}<div class="crumb"><span onclick="go('#/today')">Управление</span> / <b>${esc(name)}</b></div></div>
     ${con?`<nav class="htabs">${T.map((x,i)=>tabVis(x)?`<button class="${cur===i?'on':''}" onclick="UI.tabGo(${i})">${esc(x.title)}</button>`:'').join('')}<button class="tmore" onclick="UI.tabMenu(event)" aria-label="Вкладки" title="Вкладки: добавить, переименовать, убрать">${ico('more',16)}</button></nav>`:''}
@@ -2152,6 +2214,7 @@ function vPage(){
     ${d?`<div class="props">${props}<button class="addprop" onclick="UI.propEdit('${d.id}')">+ Добавить поле</button></div>`:''}
     ${d&&d.key==='projects'?`<div style="margin:6px 0 4px">${projBar(p)}</div>`:''}
     ${d&&d.key==='goals'?goalBig(p):''}
+    ${d&&d.key==='tasks'?agentTaskPanel(p):''}
     <div class="hr"></div>
     <div class="editor" id="editor" data-id="${p.id}"></div>
     ${d&&['tasks','projects','goals','clients'].includes(d.key)?filesHTML(p):''}
@@ -2681,7 +2744,7 @@ const UI={
   async revoke(name){if(!confirm('Отозвать ссылку? Ассистент потеряет доступ.'))return;await api('revoke',null,{name});UI.tokens()},
   forget(){if(!confirm('Забыть ключ на этом устройстве? Чтобы вернуться, понадобится твоя личная ссылка.'))return;try{localStorage.removeItem('wos-key')}catch(e){}location.reload()},
   peekRefresh(){if(UI._peek&&$('modal').classList.contains('on')&&document.querySelector('.peekp')){const p=page(UI._peek),d=p&&db(p.database_id);if(d)document.querySelector('.peekp').innerHTML=(d.schema||[]).map(def=>propRow(d,p,def)).join('')}},
-  async sync(force){if(DEMO||document.hidden)return;try{const ch=await DB.load();if(ch||force)sched()}catch(e){S.live=false;if(force)UI.toast('Нет связи: '+e.message)}}
+  async sync(force){if(DEMO||document.hidden)return;try{const ch=await DB.load();if(ch)$('managementWorkspace')?.contentWindow?.managementChanged?.();if(ch||force)sched()}catch(e){S.live=false;if(force)UI.toast('Нет связи: '+e.message)}}
 };
 
 /* ── навигация ── */
@@ -2693,7 +2756,7 @@ function parentHash(){
 function route(){
   const cur=location.hash||'#/today';if(navBack)navBack=false;else if(NAVH[NAVH.length-1]!==cur)NAVH.push(cur);
   const h=location.hash.replace(/^#\/?/,'');const [a,b,c]=h.split('/');
-  R=a==='area'&&b?{name:'area',id:b}:a==='db'&&b?{name:'db',id:b,view:c}:a==='p'&&b?{name:'page',id:b}:a==='fin'?{name:'fin'}:a==='content'?{name:'content',id:b||'today'}:a==='trash'?{name:'trash'}:a==='settings'?{name:'settings'}:{name:'today'};
+  R=a==='area'&&b?{name:'area',id:b}:a==='db'&&b?{name:'db',id:b,view:c}:a==='p'&&b?{name:'page',id:b}:a==='fin'?{name:'fin'}:a==='agents'?{name:'agents',id:b||''}:a==='content'?{name:'content',id:b||'today'}:a==='trash'?{name:'trash'}:a==='settings'?{name:'settings'}:{name:'today'};
   ED.slashClose();UI.close();UI.menuClose();pending=false;UI.homeEdit=false;
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   render();if(R.name==='settings')UI.tokens()}
@@ -2751,10 +2814,10 @@ function demo(){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});setInterval(()=>r.update().catch(()=>{}),30*60*1000)}).catch(()=>{});
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!editing()){rl=true;location.reload()}had=true})}
   const m=location.hash.match(/k=([\w-]+)/);
-  if(m){try{localStorage.setItem('wos-key',m[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#/today')}
+  if(m){try{localStorage.setItem('wos-key',m[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#/workspace')}
   if(DEMO){demo();return}
   if(!K()){$('root').innerHTML=`<div class="gate"><div class="box"><img src="icon-192.png" alt=""><div class="mono">WIKKI.OCEAN · управление</div><h1 class="h1" style="margin-top:12px">WIKKI.MANAGEMENT</h1>
-    <p>Система открывается по личной ссылке. Открой её один раз на этом устройстве, и она запомнится.</p></div></div>`;return}
+    <p>Система открывается по личной ссылке. Открой её один раз на этом устройстве, и она запомнится.</p>${agentLocalLogin()}</div></div>`;return}
   $('root').innerHTML='<div class="gate"><div class="mono">Загружаю…</div></div>';
   document.addEventListener('contextmenu',e=>{const el=e.target.closest&&e.target.closest('[data-pid]');if(!el||e.target.closest('input,textarea,[contenteditable]'))return;e.preventDefault();if(BD.s&&BD.s.touch)return;UI.recMenu({currentTarget:el,target:el,preventDefault(){},stopPropagation(){}},el.dataset.pid)});
   {let lp=null,sx=0,sy=0,fired=false;
