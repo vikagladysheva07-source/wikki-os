@@ -1217,18 +1217,94 @@ window.WikkiHost={
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('management-v25:'+key));
     const store='wos-v25-'+Array.from(new Uint8Array(hash).slice(0,12)).join('-');
     const cipher=await crypto.subtle.importKey('raw',hash,'AES-GCM',false,['encrypt','decrypt']);
-    let stored=localStorage.getItem(store), queue=Promise.resolve();
     const valid=()=>owner()&&(DEMO||K()===key);
-    const saved=stored?JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(JSON.parse(stored).iv)},cipher,new Uint8Array(JSON.parse(stored).data)))):{};
+    const prefix=store+'-cloud1', ticket=prefix+'-pending-'+uid();
+    const decode=async s=>{
+      const obj=JSON.parse(s);
+      return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(obj.iv)},cipher,new Uint8Array(obj.data))));
+    };
+    async function put(k,value){
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},cipher,new TextEncoder().encode(JSON.stringify(value))));
+      if(!valid())throw Error('Сеанс изменился');
+      localStorage.setItem(k,JSON.stringify({iv:[...iv],data:[...data]}));
+    }
+    async function rpc(op,rev=0,body=null){
+      if(DEMO||!valid())throw Error('Нет доступа');
+      const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),16000);
+      try{
+        const res=await fetch(CFG.url+'/rest/v1/rpc/wos_workspace_v1',{method:'POST',signal:ctrl.signal,cache:'no-store',
+          headers:{apikey:CFG.key,'Content-Type':'application/json'},
+          body:JSON.stringify({p_token:key,p_op:op,p_rev:rev,p_body:body})});
+        if(!res.ok||!valid())throw Error('Не удалось подтвердить синхронизацию');
+        const obj=await res.json();
+        if(op==='history'? !Array.isArray(obj):!Number.isSafeInteger(obj?.rev))throw Error('Неизвестный ответ');
+        return obj;
+      }finally{clearTimeout(timer)}
+    }
+    let queue=Promise.resolve(),version=0,alternate=0,dirty=false,offline=false,warning='',remote=0;
+    const cache=localStorage.getItem(prefix),old=localStorage.getItem(store);
+    const local=cache?await decode(cache):null;
+    let saved=local?.body||{};
+    const pending=Object.keys(localStorage).filter(k=>k.startsWith(prefix+'-pending-'));
+    if(DEMO){saved=local?.body||(old?await decode(old):{})}
+    else{
+      try{
+        let head=await rpc('read');
+        // Keep v25 as a read-only recovery point. Import with base 0, never overwrite a later version.
+        if(old&&!cache){
+          const legacy=await decode(old);
+          const copy=await rpc('save',0,legacy);
+          if(!copy.ok)alternate=copy.copy;
+          head=await rpc('read');
+        }
+        for(const k of pending){
+          const entry=localStorage.getItem(k);if(!entry)continue;
+          const part=await decode(entry);
+          const copy=await rpc('save',part.rev,part.body);
+          if(!copy.ok)alternate=copy.copy;
+          if(localStorage.getItem(k)===entry)localStorage.removeItem(k);
+          head=await rpc('read');
+        }
+        version=head.rev;saved=head.body||{};
+        try{await put(prefix,{rev:version,body:saved})}catch{warning='Нет места для резервной копии'}
+      }catch(e){
+        if(!local||pending.length)throw e;
+        version=local.rev;offline=true;
+      }
+    }
+    const status=()=>({version,alternate,dirty,offline,warning,remote});
     function save(str){
-      queue=queue.then(async()=>{
-        const iv=crypto.getRandomValues(new Uint8Array(12));
-        const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},cipher,new TextEncoder().encode(str)));
-        if(!valid()||localStorage.getItem(store)!==stored)throw Error('Открыта другая версия. Обнови страницу.');
-        const value=JSON.stringify({iv:[...iv],data:[...data]});
-        localStorage.setItem(store,value);stored=value;
+      const body=JSON.parse(str);
+      const job=queue.catch(()=>{}).then(async()=>{
+        if(DEMO){await put(prefix,{body});return}
+        dirty=true;
+        let cached=false;
+        try{await put(ticket,{rev:version,body});cached=true}catch{warning='Нет места для локальной копии'}
+        try{
+          const answer=await rpc('save',version,body);
+          offline=false;
+          if(answer.ok){version=answer.rev;alternate=0;remote=0}
+          else{alternate=answer.copy;remote=answer.rev}
+          if(answer.ok)try{await put(prefix,{rev:version,body})}catch{warning='Нет места для локальной копии'}
+          if(cached)localStorage.removeItem(ticket);
+          dirty=false;
+        }catch(e){offline=true;if(!cached)throw e}
       });
-      return queue;
+      queue=job;return job;
+    }
+    async function check(){
+      const head=await rpc('head');
+      offline=false;remote=head.rev===version?0:head.rev;
+      return remote;
+    }
+    async function restoreVersion(id,expected){
+      await queue;
+      if(dirty||DEMO)throw Error('Сначала дождись сохранения');
+      const entry=await rpc('read',id);
+      const result=await rpc('save',expected,entry.body);
+      if(!result.ok)throw Error('Данные уже изменились. Открой историю заново.');
+      location.reload();
     }
     const ids=new Map(),rows=k=>KP(k).map(p=>{ids.set(p.id,p.updated_at);return clone(p)});
     const data={areas:rows('areas'),goals:rows('goals'),tasks:rows('tasks'),projects:rows('projects'),metrics:rows('volyo_metrics')};
@@ -1255,7 +1331,7 @@ window.WikkiHost={
       }
       ids.set(id,page(id).updated_at);return page(id).updated_at;
     }
-    return {data,saved,save,commit,today:TODAY(),uid,demo:DEMO,visit(target){
+    return {data,saved,save,commit,check,status,rpc,restoreVersion,disconnected(){offline=true},today:TODAY(),uid,demo:DEMO,visit(target){
       if(!valid())return;
       if(target.startsWith('agent:')&&ids.has(target.slice(6)))return go('#/agents/'+target.slice(6));const link={classic:'today',crm:'db/'+dbKey('clients')?.id,content:'content',finance:'fin',runner:'agents',settings:'settings',processes:'db/'+dbKey('processes')?.id,goals:'db/'+dbKey('goals')?.id}[target];
       if(link||ids.has(target))go('#/'+(link||'p/'+target));
@@ -1269,7 +1345,7 @@ function render(){
   setTimeout(()=>UI.peekRefresh&&UI.peekRefresh(),0);
   if(!S.me)return;
   if(owner()&&(!location.hash||location.hash==='#/workspace')){
-    if(!$('managementWorkspace'))$('root').innerHTML='<iframe title="WIKKI.MANAGEMENT" id="managementWorkspace" style="position:fixed;inset:0;width:100%;height:100%;border:0;background:#0d0e16;z-index:10" src="./workspace.html"></iframe>';
+    if(!$('managementWorkspace'))$('root').innerHTML='<iframe title="WIKKI.MANAGEMENT" id="managementWorkspace" style="position:fixed;inset:0;width:100%;height:100%;border:0;background:#0d0e16;z-index:10" src="./workspace.html?v=26"></iframe>';
     return;
   }
   applyBg();KA=null;

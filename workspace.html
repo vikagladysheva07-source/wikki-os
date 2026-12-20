@@ -1707,7 +1707,7 @@ html>body{padding:0}</style>
     <main class="os-workspace">
       <header class="os-top">
         <div class="os-top-left"><button class="os-icon-button os-mobile-menu" data-action="menu" aria-label="Меню" aria-expanded="false"><i data-lucide="menu"></i><span>Меню</span></button><span class="os-crumb"></span></div>
-        <div class="os-top-controls"><button class="os-button" data-action="syncNative" id="saveStatus">На устройстве</button>
+        <div class="os-top-controls"><button class="os-button" data-action="syncNative" id="saveStatus">Синхронизация</button>
           <label class="os-scope"><i data-lucide="building-2" aria-hidden="true"></i><select aria-label="Компания"><option value="all">Все направления</option><option value="ocean">WIKKI.OCEAN</option><option value="volyo">VOLYO</option></select></label>
           <button class="os-icon-button" data-action="attention" aria-label="Требует внимания"><i data-lucide="bell" aria-hidden="true"></i><span class="os-icon-fallback">Внимание</span></button>
           <button class="os-icon-button" data-action="search" aria-label="Поиск"><i data-lucide="search" aria-hidden="true"></i><span class="os-icon-fallback">Поиск</span></button>
@@ -2133,10 +2133,16 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
   if(projects.some(p=>p.company==='unlinked')||tasks.some(t=>t.project==='none-unlinked'))addArea('unlinked','Без направления','Разобрать','inbox');
   const originals=structuredClone(baseRows());
   const changes=(item,base)=>Object.fromEntries(Object.entries(item).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(base?.[k])));
-  for(const [id,value] of Object.entries(saved.companies||{}))if(companies[id]||value.id)companies[id]={...companies[id],...value};
-  for(const [key,items] of Object.entries({projects,tasks}))for(const [id,value] of Object.entries(saved[key]||{})){
+  const detached=structuredClone(saved.detached||{companies:{},tasks:{},projects:{}});
+  for(const [id,value] of Object.entries({...detached.companies,...saved.companies})){
+    if(companies[id]||value.id){companies[id]={...companies[id],...value};delete detached.companies[id]}
+    else if(Object.keys(value).length)detached.companies[id]=value;
+  }
+  for(const [key,items] of Object.entries({projects,tasks}))for(const [id,value] of Object.entries({...detached[key],...saved[key]})){
     const item=items.find(i=>i.id===id);
-    if(item)Object.assign(item,value);else if(value.id)items.push(value);
+    if(item){Object.assign(item,value);delete detached[key][id]}
+    else if(value.id){items.push(value);delete detached[key][id]}
+    else detached[key][id]=value;
   }
   const orphaned=saved.orphaned||[];
   for(const key of ['teamRoutes','assignments']){
@@ -2679,7 +2685,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
         field('Компания',select(newOption(),company,dropAttrs('company') + ' data-agent-company','Компания'))) +
       field('Отдел',select(departments.map(([key,label]) => [key,label]),agent?.department || state.department,dropAttrs('department'),'Отдел')) + '</div>' +
       field('Роль',input('role',agent?.role,'required maxlength="100" placeholder="Например, продуктовый аналитик"')) +
-      field('Инструкции',textarea('instructions',agent?.instructions)) + '<small>Изменения действуют на этом устройстве.</small>' +
+      field('Инструкции',textarea('instructions',agent?.instructions)) + '<small>Изменения синхронизируются через Supabase.</small>' +
       field('Формат результата',input('format',agent?.format,'maxlength="180" placeholder="Например, вывод, доказательства, следующий шаг"')) +
       '<fieldset class="os-task-fields"><legend>Документы для чтения</legend><small>Отметь страницы, которые агент может использовать как источники.</small>' +
       '<div data-agent-access>' + agentChoices(company,agent?.docIds || []) + '</div></fieldset>',
@@ -4032,7 +4038,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     show(edit?'Изменить цепочку':'Новая цепочка',form('route-settings',
       field('Название',input('name',f?f.name+(edit?'':' · повтор'):'','required maxlength="72" placeholder="Например, запуск курса"'))+
       field('Задача',edit?'<b>'+text(t.title)+'</b>':select(available.map(x=>[x.id,companyLabel(taskCompany(x))+' · '+x.title]),t.id,dropAttrs('task'),'Задача'))+
-      '<small>Укажи агента и результат каждого этапа. Передача после твоего согласования. Изменения действуют на этом устройстве.</small>'+
+      '<small>Укажи агента и результат каждого этапа. Передача после твоего согласования. Изменения синхронизируются через Supabase.</small>'+
       (lock?'<small>Принятые этапы и отправленный на проверку материал защищены от изменений.</small>':'')+
       '<div class="builder20"></div>'+action('Добавить этап','move20','0:add','','plus'),
       edit?'Сохранить изменения':'Создать цепочку',edit?id:''),'Состав и порядок работы');
@@ -4348,7 +4354,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
       '<div class="os-grid-fields">'+field('Проект',select(options.map(p=>[p.id,p.name]),options.find(p=>p.agents?.includes(id))?.id||options[0].id,dropAttrs('project'),'Проект'))+
       field('Срок',input('due','','required','date'))+'</div>'+
       field('Какой результат нужен',textarea('request',a.format).replace('<textarea','<textarea required'))+
-      '<small>Поручение появится в очереди. Изменения хранятся на этом устройстве.</small>'+
+      '<small>Поручение появится в очереди. </small>'+
       (tasks.some(t=>taskCompany(t)===a.company&&t.status!=='done')?ghost('Выбрать существующую задачу','assign-agent',id):''),'Назначить',id),a.name+' · '+companyLabel(a.company));
     dialog.scrollTop=0;
   };
@@ -4435,7 +4441,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
       field('Цель',textarea('target',c.target))+
       field('Стратегия',textarea('strategy',c.strategy))+
       field('Текущий фокус',textarea('focus',c.focus))+
-      '<small>Изменения действуют на этом устройстве.</small>','Сохранить',id),c.name);
+      '<small>Изменения синхронизируются через Supabase.</small>','Сохранить',id),c.name);
   };
   actionHandlers['space-edit']=actionHandlers.about22;
   formHandlers.about22=(data,id)=>{
@@ -4453,7 +4459,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     const rows=indicators[id]||[];
     show('Ключевые показатели',form('metrics22','<div class="metricFields22">'+rows.map((r,i)=>measure22(r,i,id==='volyo'&&i<2)).join('')+'</div>'+
       action('Добавить показатель','add22','','','plus')+
-      '<small>Правки действуют на этом устройстве. '+(id==='volyo'?'Доля активных рассчитывается по DAU и регистрациям.':'')+'</small>','Сохранить',id),companyLabel(id));
+      '<small>'+(id==='volyo'?'Доля активных рассчитывается по DAU и регистрациям.':'')+'</small>','Сохранить',id),companyLabel(id));
   };
   actionHandlers.add22=()=>{
     const el=dialog.querySelector('.metricFields22');
@@ -4639,7 +4645,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     const d=get24(id),people=managedAgents.filter(a=>a.company===d.company);
     show('Доступ к странице',form('access24','<small>Только чтение этой страницы. Подстраницы и другие документы проекта остаются закрыты, пока ты не выдашь доступ отдельно.</small>'+
       (people.map(a=>'<label class="os-column-row"><span><b>'+text(a.name)+'</b><small>'+text(departments.find(dep=>dep[0]===a.department)?.[1])+'</small></span><input type="checkbox" name="reader" value="'+text(a.id)+'" '+(a.docIds.includes(id)?'checked':'')+'></label>').join('')||empty('В этом направлении нет агентов'))+
-      '<small>Права действуют в этой вкладке на этом устройстве.</small>','Сохранить доступ',id),companyLabel(d.company)+' · '+d.title);
+      '<small>Настройки доступа сохраняются в облаке.</small>','Сохранить доступ',id),companyLabel(d.company)+' · '+d.title);
   };
   formHandlers.access24=(data,id)=>{
     const d=get24(id),ids=new Set(data.getAll('reader'));
@@ -4664,7 +4670,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     show(d?'Редактировать страницу':parent?'Новая подстраница':'Новая страница',form('write24',meta+
       '<div class="blocks24">'+(d?.blocks||[{type:'body',value:''}]).map(block24).join('')+'</div>'+
       (d?.system?'':'<div class="os-inline">'+action('Текст','more24','body','','plus')+action('Заголовок','more24','heading')+action('Пункт','more24','check')+'</div>')+
-      '<small>Правки сохраняются на этом устройстве.</small>',d?'Сохранить':'Создать страницу',key),d?.title||parent?.title||companyLabel(area));
+      '<small>Страницы синхронизируются через Supabase.</small>',d?'Сохранить':'Создать страницу',key),d?.title||parent?.title||companyLabel(area));
   };
   root.addEventListener('change',e=>{
     if(e.target.matches('[data-region24]'))e.target.form.elements.project.replaceChildren(...options24(e.target.value).map(([v,n])=>new Option(n,v)));
@@ -4780,6 +4786,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     return res;
   };
   function scheduled25(){
+    if(!host.demo&&(host.status().alternate||host.status().remote||host.status().offline||document.hidden))return;
     const now=new Date(),time=now.toTimeString().slice(0,5),stamp=now.toDateString()+time;
     let changed=false;
     for(const r of rules){
@@ -4818,7 +4825,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
       field('Название результата или поручение',input('effect',r?.effect,'required maxlength="130"'))+
       '<div class="os-grid-fields roles25">'+roles25(area,r?.agents||[])+'</div>'+
       '<small>Цепочка создаётся для новой задачи или задачи на проверке. Для каждого этапа нужно твоё согласование.</small><small class="warning25" role="alert"></small>'+
-      '<label class="os-check-block"><input type="checkbox" name="enabled" '+(r?.on?'checked':'')+'> Включить в этой вкладке</label>',r?'Сохранить':'Создать правило',id||''),'Правила действуют на этом устройстве');
+      '<label class="os-check-block"><input type="checkbox" name="enabled" '+(r?.on?'checked':'')+'> Включить правило</label>',r?'Сохранить':'Создать правило',id||''),'Запуск при открытой платформе');
     update25(dialog.querySelector('form[data-form=auto25]'));
   };
   root.addEventListener('change',e=>{
@@ -4883,7 +4890,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     return heading('Автоматизации','',action('Новое правило','edit25','','','plus'))+
       '<div class="nav22">'+nav+'</div>'+
       (selected?'<div class="layout20"><section class="os-panel list20"><div class="cap20"><h2>Процессы</h2><small>Включено · '+list.filter(r=>r.on).length+' из '+list.length+'</small></div><div class="items20">'+items+'</div></section>'+details25(selected)+'</div>':empty('Правил пока нет. Создай первое для этого направления.'))+
-      '<small class="note25">Правила работают в открытой вкладке на этом устройстве. Расписание по времени устройства. Агенты не запускаются автоматически.</small>';
+      '<small class="note25">Правила работают в видимой вкладке платформы. Расписание по времени устройства. Агенты не запускаются автоматически.</small>';
   };
 
   let last='',saving=false,failed=false;
@@ -4893,7 +4900,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     if(q('#refreshData'))return;
     badge.insertAdjacentHTML('beforebegin','<button id="refreshData" class="os-button" data-action="refreshData">Обновить данные</button>');
   };
-  actionHandlers.refreshData=()=>{if(!saving&&!writing)parent.location.reload()};
+  actionHandlers.refreshData=()=>{if(!saving&&!writing&&!failed&&!host.status().dirty)parent.location.reload()};
   const diffRows=(type,items)=>Object.fromEntries(items.map(item=>[item.id,changes(item,originals[type].find(x=>x.id===item.id))]).filter(([,v])=>Object.keys(v).length));
   function pendingWrites(){
     const out=[];
@@ -4922,26 +4929,95 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     }
     return out;
   }
+  function cloudLabel(){
+    const s=host.status(),n=pendingWrites().length;
+    badge.textContent=(host.demo?'Тестовый режим':failed?'Ошибка сохранения':s.offline?(s.dirty?'Локально · повторить':'Нет связи'):s.alternate?'Две версии · сравнить':s.remote?'Есть обновление':s.version?'В облаке':'Подключено')+(n?' · Черновики '+n:'');
+    badge.title=s.warning||'Синхронизация и история версий';
+  }
+  function report(e){alert(e.message||'Проверь подключение к интернету')}
+  async function retryCloud(){
+    if(host.demo||writing||saving)return;
+    const s=host.status();
+    if(s.dirty||failed){last='';await persist();return}
+    try{
+      const changed=await host.check();
+      if(changed){
+        window.managementChanged();
+        if(!dialog.open&&!s.alternate&&!failed&&!document.hidden&&!root.querySelector('input:focus,textarea:focus,[contenteditable]:focus')&&!writing&&!saving){
+          sessionStorage.setItem('wos-return',JSON.stringify({page:state.page,company:state.company,project:state.project,scroll:content.scrollTop}));
+          parent.location.reload();
+        }
+      }
+    }catch{host.disconnected()}
+    cloudLabel();
+  }
+  if(!host.demo){
+    setInterval(()=>{if(!document.hidden)retryCloud()},15000);
+    window.addEventListener('online',retryCloud);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)retryCloud()});
+  }
+  actionHandlers.retryCloud=async()=>{await retryCloud();actionHandlers.syncNative()};
+  const summaryCloud=b=>[['Инструкции',b.managedAgents],['Поручения',b.assignments],['Цепочки',b.teamRoutes],['Материалы',b.docs],['Правила',b.rules]].map(([label,rows])=>label+' · '+(rows||[]).length).join(' / ');
+  actionHandlers.historyCloud=async id=>{
+    try{
+      const rows=await host.rpc('history',Number(id)||0);
+      show('История версий','<p>Возврат создаёт новую версию. Основные записи проектов и задач в базе остаются без изменений.</p>'+
+        rows.map(x=>row('№ '+x.rev+' · '+new Date(x.written_at).toLocaleString('ru-RU'),'previewCloud',String(x.rev),{sub:x.published?'Общая версия':'Отдельная копия · на основе № '+x.base_rev})).join('')+
+        (rows.length===25?ghost('Ранее','historyCloud',String(rows.at(-1).rev)):'')+ghost('К синхронизации','syncNative'));
+    }catch(e){report(e)}
+  };
+  actionHandlers.previewCloud=async id=>{
+    try{
+      const head=await host.rpc('read'),copy=await host.rpc('read',Number(id));
+      const b=copy.body,c=head.body;
+      const changes=[];
+      for(const [key,title] of Object.entries({managedAgents:'Агенты',docs:'Документы',rules:'Правила',teamRoutes:'Цепочки',assignments:'Поручения',companies:'Направления',tasks:'Задачи',projects:'Проекты',indicators:'Показатели',styleSettings:'Оформление',views:'Виды',fields:'Поля'})){
+        const index=o=>Array.isArray(o)?Object.fromEntries(o.map(i=>[i.id,i])):o||{};
+        const l=index(b[key]),r=index(c[key]);
+        for(const k of new Set([...Object.keys(l),...Object.keys(r)])){
+          if(JSON.stringify(l[k])===JSON.stringify(r[k]))continue;
+          const name=l[k]?.title||l[k]?.name||r[k]?.title||r[k]?.name||k;
+          changes.push('<details><summary>'+text(title+' · '+name)+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+text('Копия\n'+JSON.stringify(l[k]??null,null,2)+'\nСейчас\n'+JSON.stringify(r[k]??null,null,2))+'</pre></details>');
+        }
+      }
+      show('Версия № '+id,'<p>'+text(summaryCloud(b))+'</p><p>Различия с общей версией № '+head.rev+'</p>'+changes.join('')+
+        (copy.rev!==head.rev?action('Сделать общей','restoreCloud',id+':'+head.rev):'')+ghost('К истории','historyCloud'));
+    }catch(e){report(e)}
+  };
+  actionHandlers.restoreCloud=async key=>{
+    if(saving||writing||failed||host.status().dirty)return alert('Дождись сохранения текущих изменений.');
+    const [id,expected]=key.split(':').map(Number);
+    if(!confirm('Сделать версию № '+id+' общей на всех устройствах? Текущая версия останется в истории.'))return;
+    try{await host.restoreVersion(id,expected)}catch(e){report(e)}
+  };
   async function persist(){
-    const changeset={orphaned,companies:Object.fromEntries(Object.values(companies).map(c=>[c.id,changes(c,originals.companies[c.id])])),
+    const changeset={detached,orphaned,companies:Object.fromEntries(Object.values(companies).map(c=>[c.id,changes(c,originals.companies[c.id])])),
       projects:diffRows('projects',baseRows().projects),tasks:diffRows('tasks',tasks),
-      managedAgents,assignments,teamRoutes,docs:docs.filter(d=>!d.system),rules,indicators,styleSettings,editNumber,customCompany:state.customCompany,views:state.savedViews,fields:state.fieldsByScope,
+      managedAgents,assignments,teamRoutes,docs:docs.filter(d=>!d.system),rules,indicators,styleSettings,editNumber,customCompany:state.customCompany,views:state.savedViews,fields:Object.fromEntries(Object.entries(state.fieldsByScope).filter(([id,defs])=>id==='shared'||JSON.stringify(defs)!==JSON.stringify([defaultPriority]))),runs:state.runs,
       stamps:Object.fromEntries(pendingWrites().map(x=>[x.row.id,saved.stamps?.[x.row.id]||source[x.type].find(y=>y.id===x.row.id)?.updated_at]))};
     const json=JSON.stringify(changeset);
+    if(!last&&host.status().version&&!host.demo){last=json;cloudLabel();return}
     if(json===last)return;
     badge.textContent='Сохранение…';last=json;writing++;
-    try{await host.save(json);if(json===last)badge.textContent=(host.demo?'Тест · ':'')+'На устройстве'+(pendingWrites().length?' · В базу ('+pendingWrites().length+')':'')}
-    catch(e){failed=true;badge.textContent='Правки не сохранены';alert('Не удалось сохранить правки на устройстве. Проверь место и другие открытые вкладки.')}finally{writing--}
+    try{await host.save(json);failed=false}
+    catch(e){failed=true}
+    finally{writing--;if(json===last)cloudLabel()}
   }
   actionHandlers.syncNative=()=>{
     const list=pendingWrites();
-    show('Сохранение','<p>Инструкции, поручения, цепочки, стратегии, показатели, материалы и правила сохраняются в этом браузере для текущего ключа доступа. Для переноса на другое устройство сохрани копию.</p>'+
+    const s=host.status();
+    show('Синхронизация', (host.demo?'<p>Тестовый режим без записи в Supabase.</p>':
+      '<p>'+text(s.warning||'')+'</p>'+
+      (failed||s.offline?'<p>Нет подтверждения от сервера. Не закрывай страницу до завершения синхронизации.</p>'+action('Повторить','retryCloud'):'')+
+      (s.alternate?'<p>Сохранена отдельная копия № '+s.alternate+'. Сравни её с общей версией.</p>'+action('Сравнить','previewCloud',String(s.alternate))+ghost('Открыть общую','refreshData'):'')+
+      '<p>Supabase · версия № '+s.version+'. Черновики проектов и задач видны на всех устройствах. Для запуска связанных процессов запиши их в основные таблицы.</p>'+action('История версий','historyCloud'))+
       action('Скачать копию правок','downloadNative')+
       (list.length?'<p>В базу попадут следующие проекты и задачи. Могут сработать правила основной платформы.</p>'+list.map(x=>'<p>'+text((x.original?'Изменить':'Создать')+' · '+x.title)+'<br><small>'+text(x.props.area?.length===0?'Без связи с направлением в базе':'')+'</small></p>').join('')+action(host.demo?'Проверить в тестовом режиме':'Записать в базу','commitNative'):'<p>Нет изменений проектов и задач для записи в базу.</p>'));
   };
   actionHandlers.downloadNative=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([last],{type:'application/json'}));a.download='WIKKI-local-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   actionHandlers.commitNative=async()=>{
     if(saving||failed||writing)return;
+    if(!host.demo){try{if(host.status().dirty||host.status().alternate||await host.check())return alert('Сначала сверь изменения в облаке.')}catch(e){return report(e)}}
     saving=true;dialog.inert=true;
     try{
       for(const x of pendingWrites()){
@@ -4954,12 +5030,12 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
         else{base.props={priority:row.props?.priority||''};delete base.doc}
         if(original)originals[type].splice(originals[type].indexOf(original),1,base);else originals[type].push(base);
         if(saved.stamps)delete saved.stamps[row.id];
-        await persist();
+        await persist();if(failed||host.status().dirty||host.status().alternate)throw Error('Проверь облачную копию перед продолжением');
       }
       closeDialog();render();alert(host.demo?'Проверено без записи в базу':'Изменения записаны');
     }catch(e){alert(e.message);actionHandlers.syncNative()}finally{saving=false;dialog.inert=false}
   };
-  Object.assign(state,{customCompany:saved.customCompany||0,savedViews:saved.views||[],fieldsByScope:saved.fields||{}});
+  Object.assign(state,{runs:saved.runs||[],customCompany:saved.customCompany||0,savedViews:saved.views||[],fieldsByScope:saved.fields||{}});
   actionHandlers.native=id=>host.visit(id);
   const oldTask=actionHandlers.task;
   const oldRecord=actionHandlers.record;
@@ -4973,14 +5049,21 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
   
   actionHandlers.task=id=>{oldTask(id);if(source.tasks.some(p=>p.id===id)&&dialog.open)dialog.querySelector('.os-dialog-inner').insertAdjacentHTML('beforeend',ghost('Открыть оригинал','native',id)+ghost('Открыть в AI-команде','native','agent:'+id))};
   let writing=0;
-  window.addEventListener('beforeunload',event=>{if(saving||writing){event.preventDefault();event.returnValue=''}});
+  window.addEventListener('beforeunload',event=>{if(saving||writing||failed){event.preventDefault();event.returnValue=''}});
   const paint=render;
   render=function(){paint();persist()};
   window.addEventListener('pagehide',()=>persist());
   root.addEventListener('click',()=>queueMicrotask(persist));
   root.addEventListener('change',()=>queueMicrotask(persist));
 
+  const back=sessionStorage.getItem('wos-return');
+  if(back&&!host.demo){
+    sessionStorage.removeItem('wos-return');
+    const info=JSON.parse(back);
+    if(Object.hasOwn(pages,info.page)){state.page=info.page;scopeTo(info.company);state.project=info.project}
+  }
   render();
+  if(back&&!host.demo)content.scrollTop=Number(JSON.parse(back).scroll)||0;
 })().catch(err=>{console.error(err);document.body.innerHTML='<a style="color:white" href="./#/today" target="_parent">Не удалось загрузить раздел. Открыть классическую версию</a>'});
 </script><style>#wikki-os-preview .grid14{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));align-items:start}
 #wikki-os-preview .team14{grid-template-columns:minmax(225px,25%) 1fr;align-items:start}
