@@ -2657,7 +2657,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
   }
   const managedAgents=[],assignments=saved.assignments||[];
   const assignmentStates = {
-    queued:['Назначено',''], review:['На проверке','wait'], revision:['На доработке','active'], approved:['Принято','done']
+    queued:['В очереди',''], review:['На проверке','wait'], revision:['На доработке','active'], approved:['Принято','done']
   };
   const managedAgent = id => managedAgents.find(agent => agent.id === id);
   const managedDocs = (agent,project) => docs.filter(doc => doc.company === agent.company && agent.docIds.includes(doc.id) &&
@@ -4213,7 +4213,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
       if(id?agent.company===id:scoped(agent.company))jobs.push(row(a.title,'assignment',a.id,{icon:'clock',sub:agent.name,trailing:assignmentStates[a.status][0]}));
     }
     show(id?companyLabel(id):'Работа агентов','<div class="os-rows">'+(jobs.join('')||empty('Активных поручений нет'))+'</div>'+
-      (id?ghost('Открыть направление','company',id):ghost('Команда и роли','nav','agents')),'в работе и очереди');
+      (id?ghost('Открыть направление','company',id):ghost('Команда и роли','nav','agents')),'Облачная очередь · вызовы AI выключены');
   }
   function decisionRows(items){
     return items.map(x=>'<button class="decision" data-action="'+x.action+'" data-value="'+x.id+'"><small>'+text(companyLabel(x.area))+'</small><b>'+text(x.name)+'</b><span>'+text(x.note)+'</span>'+ico('arrow-up-right')+'</button>').join('')||empty('Все решения приняты');
@@ -4354,7 +4354,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
       '<div class="os-grid-fields">'+field('Проект',select(options.map(p=>[p.id,p.name]),options.find(p=>p.agents?.includes(id))?.id||options[0].id,dropAttrs('project'),'Проект'))+
       field('Срок',input('due','','required','date'))+'</div>'+
       field('Какой результат нужен',textarea('request',a.format).replace('<textarea','<textarea required'))+
-      '<small>Поручение появится в очереди. </small>'+
+      '<small>Поручение попадёт в очередь. Автоматический вызов AI выключен.</small>'+
       (tasks.some(t=>taskCompany(t)===a.company&&t.status!=='done')?ghost('Выбрать существующую задачу','assign-agent',id):''),'Назначить',id),a.name+' · '+companyLabel(a.company));
     dialog.scrollTop=0;
   };
@@ -4378,7 +4378,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
       const group=team.filter(a=>a.department===id);
       return '<section class="os-panel dep19"><h2>'+ico(icon)+text(label)+'<small>'+group.length+'</small></h2>'+group.map(agentButton19).join('')+'</section>';
     }).join('');
-    return heading('AI-агенты','','<div class="os-inline">'+ghost('Поручения','work-list')+action('Новый агент','edit-agent','','','plus')+'</div>')+
+    return heading('AI-агенты','','<div class="os-inline">'+ghost('Очередь · '+assignments.filter(x=>['queued','revision'].includes(x.status)&&scoped(managedAgent(x.agent)?.company)).length,'work-list')+action('Новый агент','edit-agent','','','plus')+'</div>')+
       '<div class="legend19"><span>В команде · '+team.length+'</span><span>Отделы · '+groups.length+'</span><span>В работе · '+working().filter(t=>scoped(taskCompany(t))).length+'</span><span>В очереди · '+team.reduce((n,a)=>n+inbox19(a.id).filter(x=>x.status!=='review').length,0)+'</span></div>'+
       (blocks?'<div class="grid19">'+blocks+'</div>':empty('В этом направлении пока нет агентов'))+strip19(activeFlow());
   };
@@ -4737,7 +4737,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
   const days25=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
 
   let area25='ocean',chosen25='',lastScope25='';
-  const when25=r=>r.event==='weekly'?days25[r.day]+' · '+r.time:events25[r.event];
+  const when25=r=>r.event==='weekly'?days25[r.day]+' · '+r.time+' · '+(r.zone||'местное время'):events25[r.event];
   const rule25=id=>rules.find(r=>r.id===id);
   const names25=r=>r.agents.map(id=>managedAgent(id).name);
   const scope25=r=>currentProject(r.project)?.name||'Все проекты направления';
@@ -4765,7 +4765,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     r.logs.unshift(log);return log;
   }
   function dispatch25(t,before){
-    if(!t||t.autoRule)return;
+    if(!host.demo||!t||t.autoRule)return;
     for(const r of rules){
       if(!r.on||r.company!==taskCompany(t)||r.project&&r.project!==t.project||r.event==='weekly')continue;
       const changed=t.status!==before;
@@ -4795,7 +4795,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     }
     if(changed){if(!dialog.open)render();else persist()}
   }
-  setInterval(scheduled25,15000);
+  if(host.demo)setInterval(scheduled25,15000);
   const projectOptions25=id=>[['','Все проекты направления'],...choices23(id)];
   const agentOptions25=id=>managedAgents.filter(a=>a.company===id).map(a=>[a.id,a.name]);
   function roles25(area,agents){
@@ -4821,11 +4821,11 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
       field('Проект',select(projectOptions25(area),r?.project||'','class="os-input" name="project"','Проект'))+
       control('event','Когда запускать',Object.entries(events25),r?.event||'created')+
       control('type','Действие',Object.entries(effects25),r?.type||'task')+'</div>'+
-      '<div class="os-grid-fields date25">'+control('day','День недели',days25.map((n,i)=>[String(i),n]),String(r?.day??1))+field('Время на устройстве',input('time',r?.time||'09:00','','time'))+'</div>'+
+      '<div class="os-grid-fields date25">'+control('day','День недели',days25.map((n,i)=>[String(i),n]),String(r?.day??1))+field('Время · '+(r?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone),input('time',r?.time||'09:00','','time'))+'</div>'+
       field('Название результата или поручение',input('effect',r?.effect,'required maxlength="130"'))+
       '<div class="os-grid-fields roles25">'+roles25(area,r?.agents||[])+'</div>'+
       '<small>Цепочка создаётся для новой задачи или задачи на проверке. Для каждого этапа нужно твоё согласование.</small><small class="warning25" role="alert"></small>'+
-      '<label class="os-check-block"><input type="checkbox" name="enabled" '+(r?.on?'checked':'')+'> Включить правило</label>',r?'Сохранить':'Создать правило',id||''),'Запуск при открытой платформе');
+      '<label class="os-check-block"><input type="checkbox" name="enabled" '+(r?.on?'checked':'')+'> Включить правило</label>',r?'Сохранить':'Создать правило',id||''),host.demo?'Тестовый режим':'Сервер · проверка каждую минуту');
     update25(dialog.querySelector('form[data-form=auto25]'));
   };
   root.addEventListener('change',e=>{
@@ -4847,16 +4847,17 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     if(type==='chain'&&!['created','wait'].includes(event))return warn('Для цепочки выбери создание задачи или передачу на проверку');
     if(type==='chain'&&agents.length<2)return warn('Выбери минимум два этапа');
     if(type==='task'&&event==='weekly'&&!project)return warn('Для задачи по расписанию выбери проект');
-    const values={name,effect,agents,company,project,type,event,day:Number(data.get('day')),time:data.get('time'),on:data.has('enabled'),template:false};
+    if(event==='weekly'&&!data.get('time'))return warn('Выбери время запуска');
+    const values={server:!host.demo,zone:r?.zone||Intl.DateTimeFormat().resolvedOptions().timeZone,name,effect,agents,company,project,type,event,day:Number(data.get('day')),time:data.get('time'),on:data.has('enabled'),template:false};
     if(r)Object.assign(r,values);
-    else rules.push({id:'rule'+(++editNumber),logs:[],...values});
+    else rules.push({id:'rule'+host.uid(),logs:[],...values});
     chosen25=r?.id||rules.at(-1).id;area25=company;
     if(!scoped(company))scopeTo(company);
     return true;
   };
   actionHandlers.area25=id=>{area25=id;chosen25='';if(!scoped(id))scopeTo(id);render()};
   actionHandlers.rule=id=>{const r=rule25(id);chosen25=id;area25=r.company;if(!scoped(area25))scopeTo(area25);go('auto')};
-  actionHandlers['toggle-rule']=id=>{const r=rule25(id);r.on=!r.on;r.template=false;render()};
+  actionHandlers['toggle-rule']=id=>{const r=rule25(id);r.on=!r.on;r.template=false;r.server=!host.demo;r.zone ||= Intl.DateTimeFormat().resolvedOptions().timeZone;render()};
   const log25=l=>'<div class="log25"><small>'+text(l.time)+' · '+text(l.agents)+'</small><h3>'+text(l.title)+'</h3><p>'+text(l.note)+'</p><p>'+text(l.detail)+'</p>'+(l.action?ghost('Открыть результат',l.action,l.key):'')+'</div>';
   actionHandlers.history25=id=>{
     const r=rule25(id);show('Журнал запусков',r.logs.map(log25).join('')||empty('Запусков пока нет'),r.name);
@@ -4890,7 +4891,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
     return heading('Автоматизации','',action('Новое правило','edit25','','','plus'))+
       '<div class="nav22">'+nav+'</div>'+
       (selected?'<div class="layout20"><section class="os-panel list20"><div class="cap20"><h2>Процессы</h2><small>Включено · '+list.filter(r=>r.on).length+' из '+list.length+'</small></div><div class="items20">'+items+'</div></section>'+details25(selected)+'</div>':empty('Правил пока нет. Создай первое для этого направления.'))+
-      '<small class="note25">Правила работают в видимой вкладке платформы. Расписание по времени устройства. Агенты не запускаются автоматически.</small>';
+      '<small class="note25">'+(host.demo?'Тестовые правила работают только в открытой вкладке.':'Сервер проверяет правила каждую минуту. Расписание сохраняет часовой пояс. Поручения остаются в очереди без платных вызовов AI.')+'</small>';
   };
 
   let last='',saving=false,failed=false;
@@ -5010,7 +5011,7 @@ lucide.createIcons({icons});\``);if(typeof c>"u")throw new Error("`createIcons()
       '<p>'+text(s.warning||'')+'</p>'+
       (failed||s.offline?'<p>Нет подтверждения от сервера. Не закрывай страницу до завершения синхронизации.</p>'+action('Повторить','retryCloud'):'')+
       (s.alternate?'<p>Сохранена отдельная копия № '+s.alternate+'. Сравни её с общей версией.</p>'+action('Сравнить','previewCloud',String(s.alternate))+ghost('Открыть общую','refreshData'):'')+
-      '<p>Supabase · версия № '+s.version+'. Черновики проектов и задач видны на всех устройствах. Для запуска связанных процессов запиши их в основные таблицы.</p>'+action('История версий','historyCloud'))+
+      '<p>Supabase · версия № '+s.version+'. Черновики проектов и задач видны на всех устройствах. Серверные правила учитывают облачные черновики. Подтверждение обновит основные таблицы.</p>'+action('История версий','historyCloud'))+
       action('Скачать копию правок','downloadNative')+
       (list.length?'<p>В базу попадут следующие проекты и задачи. Могут сработать правила основной платформы.</p>'+list.map(x=>'<p>'+text((x.original?'Изменить':'Создать')+' · '+x.title)+'<br><small>'+text(x.props.area?.length===0?'Без связи с направлением в базе':'')+'</small></p>').join('')+action(host.demo?'Проверить в тестовом режиме':'Записать в базу','commitNative'):'<p>Нет изменений проектов и задач для записи в базу.</p>'));
   };
